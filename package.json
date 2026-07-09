@@ -1,0 +1,13 @@
+{
+  "name": "bcvm-t6-2026-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dashboard báo cáo vĩ mô Việt Nam tháng 6/2026 - DSC Research.",
+  "scripts": {
+    "dev": "vercel dev",
+    "start": "vercel dev"
+  },
+  "devDependencies": {
+    "vercel": "latest"
+  }
+}

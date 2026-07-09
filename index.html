@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Báo cáo vĩ mô Việt Nam T6/2026 | DSC Research</title>
+  <meta name="description" content="Báo cáo vĩ mô Việt Nam tháng 6/2026 của DSC Research được trình bày dưới dạng dashboard tài chính tương tác." />
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+  <style>
+    :root{
+      --bg:#06101e;
+      --panel:rgba(12,24,44,.78);
+      --panel-2:rgba(16,31,54,.88);
+      --stroke:rgba(255,255,255,.10);
+      --text:#eef6ff;
+      --muted:#a8b7ca;
+      --dim:#768ba5;
+      --gold:#f3c766;
+      --cyan:#4bd8ff;
+      --violet:#9f8cff;
+      --green:#2fd27d;
+      --red:#ff6678;
+      --orange:#ff9f43;
+      --blue:#6aa2ff;
+      --teal:#5ce1c2;
+      --shadow:0 24px 80px rgba(0,0,0,.28);
+      --radius:24px;
+      --content-max:1280px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0; min-height:100vh; color:var(--text);
+      font-family:Arial, Helvetica, sans-serif; overflow-x:hidden;
+      background:
+        radial-gradient(circle at 10% 8%, rgba(75,216,255,.14), transparent 22%),
+        radial-gradient(circle at 88% 12%, rgba(159,140,255,.12), transparent 24%),
+        radial-gradient(circle at 72% 82%, rgba(243,199,102,.08), transparent 26%),
+        linear-gradient(180deg,#030913 0%,#07111e 44%,#091525 100%);
+    }
+    body::before{
+      content:""; position:fixed; inset:0; z-index:-2; pointer-events:none;
+      background-image:
+        linear-gradient(rgba(255,255,255,.024) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.024) 1px, transparent 1px);
+      background-size:44px 44px;
+      mask-image:linear-gradient(180deg, rgba(0,0,0,.92), transparent 92%);
+    }
+    .wrap{width:min(var(--content-max), calc(100% - 32px)); margin:0 auto}
+    .progress{position:fixed; top:0; left:0; width:0; height:4px; z-index:1200; background:linear-gradient(90deg,var(--gold),var(--cyan),var(--violet)); box-shadow:0 0 22px rgba(75,216,255,.5)}
+    .nav{
+      position:fixed; top:14px; left:50%; transform:translateX(-50%);
+      width:min(var(--content-max), calc(100% - 24px)); padding:10px;
+      display:flex; gap:8px; flex-wrap:wrap; justify-content:center; align-items:center;
+      background:rgba(6,14,27,.78); border:1px solid var(--stroke);
+      border-radius:999px; backdrop-filter:blur(16px); box-shadow:0 12px 36px rgba(0,0,0,.2); z-index:1100;
+    }
+    .nav a{
+      text-decoration:none; color:var(--muted); font-size:13px; font-weight:800;
+      padding:9px 13px; border-radius:999px; transition:.2s ease; white-space:nowrap;
+    }
+    .nav a:hover,.nav a.active{background:linear-gradient(135deg,var(--gold),var(--cyan)); color:#06101e}
+    .hero{min-height:100vh; display:grid; align-items:center; padding:108px 0 60px}
+    .hero-grid{display:grid; grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr); gap:28px; align-items:stretch}
+    .eyebrow{
+      display:inline-flex; align-items:center; gap:10px; border:1px solid rgba(243,199,102,.24);
+      background:rgba(243,199,102,.08); color:#ffe3a7; padding:9px 14px; border-radius:999px;
+      font-size:13px; font-weight:800; letter-spacing:.18em; text-transform:uppercase; max-width:100%; overflow-wrap:anywhere;
+    }
+    h1,h2,h3,p,td,th,li,small,span,b{overflow-wrap:anywhere; word-break:normal}
+    h1{font-size:clamp(38px,6vw,80px); line-height:.98; margin:16px 0; letter-spacing:-2px}
+    .grad{background:linear-gradient(135deg,#fff 0%,#f3c766 34%,#4bd8ff 70%,#9f8cff 100%); -webkit-background-clip:text; background-clip:text; color:transparent}
+    .lead{font-size:18px; line-height:1.72; color:var(--muted); margin:0 0 22px; max-width:760px}
+    .hero-actions{display:flex; gap:12px; flex-wrap:wrap; margin:24px 0 20px}
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center; min-height:46px; padding:12px 18px;
+      border-radius:16px; border:1px solid var(--stroke); text-decoration:none; font-weight:800;
+      color:var(--text); background:rgba(255,255,255,.04); transition:.2s ease;
+    }
+    .btn.primary{background:linear-gradient(135deg,var(--gold),var(--cyan)); color:#06101e; border-color:transparent}
+    .btn:hover{transform:translateY(-2px)}
+    .hero-tags,.source{display:flex; gap:10px; flex-wrap:wrap}
+    .pill{
+      display:inline-flex; align-items:center; gap:8px; min-height:34px; padding:8px 12px; border-radius:999px;
+      border:1px solid var(--stroke); background:rgba(255,255,255,.04); color:var(--muted); font-size:12px; font-weight:700; max-width:100%;
+    }
+    .ticker-grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-top:26px}
+    .stat,.card,.story-card,.callout,.hero-visual,.box{position:relative; border:1px solid var(--stroke); background:var(--panel); border-radius:var(--radius); box-shadow:var(--shadow)}
+    .stat{padding:18px; min-height:152px; display:flex; flex-direction:column; justify-content:flex-start}
+    .stat .label{font-size:12px; text-transform:uppercase; font-weight:800; letter-spacing:.14em; color:var(--muted)}
+    .stat .value{font-size:clamp(28px,4vw,34px); font-weight:900; margin:8px 0 6px; letter-spacing:-1px; line-height:1.05}
+    .stat .note{font-size:13px; line-height:1.5; color:var(--dim); margin-top:auto}
+    .up{color:var(--green)} .down{color:var(--red)} .neutral{color:var(--gold)} .cyan{color:var(--cyan)}
+    .hero-visual{padding:22px; display:flex; flex-direction:column; gap:16px; min-height:100%}
+    .hero-visual svg{width:100%; height:auto; display:block}
+    .hero-visual .visual-box{border:1px solid var(--stroke); border-radius:22px; padding:18px; background:rgba(255,255,255,.03); min-height:240px}
+    .hero-visual .visual-box.compact{min-height:auto}
+    .visual-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px}
+    .visual-kpi{padding:14px; border:1px solid var(--stroke); border-radius:18px; background:rgba(255,255,255,.03); min-height:92px}
+    .visual-kpi span{display:block; color:var(--muted); font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.12em}
+    .visual-kpi b{display:block; margin-top:8px; font-size:24px}
+    section{padding:72px 0; scroll-margin-top:90px}
+    .section-head{display:flex; justify-content:space-between; align-items:flex-end; gap:18px; margin-bottom:24px}
+    .section-head p{max-width:640px; margin:0; color:var(--muted); line-height:1.68}
+    .kicker{font-size:13px; text-transform:uppercase; letter-spacing:.24em; color:var(--gold); font-weight:900; margin-bottom:8px}
+    h2{font-size:clamp(28px,4vw,48px); margin:0; letter-spacing:-1.1px}
+    .grid{display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:18px}
+    .span-3{grid-column:span 3}.span-4{grid-column:span 4}.span-5{grid-column:span 5}.span-6{grid-column:span 6}.span-7{grid-column:span 7}.span-8{grid-column:span 8}.span-9{grid-column:span 9}.span-12{grid-column:span 12}
+    .card,.box{padding:20px; overflow:hidden}
+    .card h3,.callout h3,.box h3{margin:0 0 8px; font-size:20px; line-height:1.3}
+    .card p,.callout p,.box p{margin:0 0 14px; color:var(--muted); line-height:1.62}
+    .chart{width:100%; height:390px; min-height:320px}
+    .chart.lg{height:470px}.chart.xl{height:520px}
+    .table-wrap{overflow:auto; border:1px solid var(--stroke); border-radius:18px; background:rgba(0,0,0,.12)}
+    table{width:100%; min-width:780px; border-collapse:collapse}
+    th,td{padding:14px 15px; border-bottom:1px solid rgba(255,255,255,.08); text-align:left; vertical-align:top; white-space:normal}
+    th{font-size:12px; text-transform:uppercase; letter-spacing:.14em; color:#d9e7f8; background:rgba(255,255,255,.05)}
+    td{color:var(--muted); line-height:1.5}
+    .badge{display:inline-flex; align-items:center; min-height:30px; padding:7px 10px; border-radius:999px; font-size:12px; font-weight:900; border:1px solid rgba(255,255,255,.12)}
+    .pos{background:rgba(47,210,125,.12); color:#90ffc2}.neg{background:rgba(255,102,120,.12); color:#ff9aa6}.neu{background:rgba(243,199,102,.12); color:#ffdf9a}
+    .story-grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-top:18px}
+    .story-card{padding:18px; min-height:180px}
+    .story-card b{display:block; font-size:18px; margin-bottom:8px; line-height:1.35}
+    .story-card p{margin:0; color:var(--muted); line-height:1.58}
+    .callout{padding:22px; background:linear-gradient(135deg, rgba(243,199,102,.08), rgba(75,216,255,.08)); border-color:rgba(243,199,102,.18)}
+    .two-col{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px}
+    .insight-list{display:grid;gap:12px}
+    .insight{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--stroke);background:rgba(255,255,255,.035);border-radius:18px;padding:14px}
+    .icon{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;flex:0 0 34px;background:rgba(75,216,255,.12);color:var(--cyan);font-weight:900}
+    .insight b{display:block;margin-bottom:4px}.insight span{color:var(--muted);line-height:1.55;font-size:14px}
+    .scenario{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+    .scoreline{display:flex;overflow:hidden;border-radius:999px;height:10px;background:rgba(255,255,255,.05)}
+    .scoreline i{display:block;height:100%}.g{background:var(--green)}.y{background:var(--gold)}.r{background:var(--red)}
+    .footer{padding:0 0 40px; color:var(--dim); line-height:1.7; font-size:14px}
+    .small-note{font-size:12px; color:var(--dim)}
+    @media (max-width:1120px){
+      .hero-grid,.ticker-grid,.story-grid,.scenario,.two-col,.visual-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .span-3,.span-4,.span-5,.span-6,.span-7,.span-8,.span-9,.span-12{grid-column:span 12}
+      .section-head{display:block}.section-head p{margin-top:10px}
+    }
+    @media (max-width:720px){
+      .wrap{width:min(100% - 22px, var(--content-max))}
+      .hero{padding-top:138px}
+      .nav{top:10px; border-radius:24px}
+      .nav a{font-size:12px; padding:8px 10px}
+      .hero-grid,.ticker-grid,.story-grid,.scenario,.two-col,.visual-grid{grid-template-columns:1fr}
+      .chart{height:340px}.chart.lg{height:410px}.chart.xl{height:450px}
+      h1{letter-spacing:-1.5px}.eyebrow{letter-spacing:.12em}
+    }
+    @media print{
+      body{background:#fff; color:#111}.nav,.progress{display:none}.hero{min-height:auto; padding:28px 0}
+      .stat,.card,.story-card,.callout,.hero-visual,.box{box-shadow:none; background:#fff; border:1px solid #ddd; color:#111}
+      .lead,.section-head p,.card p,.callout p,td,.footer,.small-note{color:#333}
+      .grad{-webkit-text-fill-color:#111; background:none; color:#111}
+    }
+  </style>
+</head>
+<body>
+  <div class="progress" id="progress"></div>
+  <nav class="nav" id="nav"></nav>
+
+  <header class="hero wrap" id="overview">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow" id="heroEyebrow"></div>
+        <h1 id="heroTitle"></h1>
+        <p class="lead" id="heroLead"></p>
+        <div class="hero-actions" id="heroActions"></div>
+        <div class="hero-tags" id="heroTags"></div>
+        <div class="ticker-grid" id="kpiGrid"></div>
+      </div>
+      <div class="hero-visual">
+        <div class="visual-box" id="heroVisualSvg"></div>
+        <div class="visual-box compact">
+          <h3 style="margin-top:0">Snapshot nhanh</h3>
+          <p id="heroVisualText" style="margin-bottom:14px"></p>
+          <div class="visual-grid" id="heroVisualKpis"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="summary">
+      <div class="section-head">
+        <div><div class="kicker">Macro Heatmap</div><h2 id="summaryTitle"></h2></div>
+        <p id="summaryLead"></p>
+      </div>
+      <div class="grid">
+        <div class="card span-8">
+          <h3 id="heatmapCardTitle"></h3>
+          <p id="heatmapCardLead"></p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Chỉ tiêu</th><th>Số liệu</th><th>Đánh giá</th><th>Ý nghĩa</th></tr></thead>
+              <tbody id="heatmapBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card span-4">
+          <h3 id="radarTitle"></h3>
+          <p id="radarLead"></p>
+          <div id="radarChart" class="chart"></div>
+        </div>
+      </div>
+      <div class="story-grid" id="storyGrid"></div>
+    </section>
+
+    <section id="growth">
+      <div class="section-head">
+        <div><div class="kicker">Growth Engine</div><h2>Tăng trưởng và sản xuất</h2></div>
+        <p>GDP quý II/2026 quay lại vùng tăng trưởng cao, trong khi IIP và PMI cho thấy sản xuất công nghiệp tiếp tục là trụ cột chính.</p>
+      </div>
+      <div class="grid">
+        <div class="card span-6"><h3>GDP và mục tiêu tăng trưởng</h3><p>So sánh GDP quý II, GDP lũy kế 6 tháng và mục tiêu tăng trưởng năm.</p><div id="gdpChart" class="chart"></div></div>
+        <div class="card span-6"><h3>IIP và PMI</h3><p>Đà phục hồi sản xuất thể hiện qua IIP tháng 6, IIP lũy kế 6 tháng và PMI trên ngưỡng mở rộng.</p><div id="prodChart" class="chart"></div></div>
+        <div class="card span-12"><h3>Heatmap IIP theo ngành và theo tháng</h3><p>Biểu đồ chuyên sâu cho thấy độ lan tỏa của sản xuất công nghiệp từ tháng 2 đến tháng 6/2026.</p><div id="iipHeatmap" class="chart xl"></div></div>
+      </div>
+    </section>
+
+    <section id="inflation">
+      <div class="section-head">
+        <div><div class="kicker">Inflation Monitor</div><h2>Lạm phát và cú sốc năng lượng</h2></div>
+        <p>CPI tháng 6 giảm so với tháng trước nhờ nhóm giao thông, nhưng CPI YoY vẫn ở sát vùng kiểm soát và áp lực điện nước còn cần theo dõi.</p>
+      </div>
+      <div class="grid">
+        <div class="card span-7"><h3>Cấu phần CPI tháng 6/2026</h3><p>Nhóm giao thông giảm mạnh, trong khi văn hóa - giải trí và nhà ở tiếp tục tăng.</p><div id="cpiChart" class="chart"></div></div>
+        <div class="card span-5"><h3>Waterfall tác động năng lượng</h3><p>Đóng góp của các cấu phần năng lượng và điện nước vào CPI tháng 6.</p><div id="energyWaterfall" class="chart"></div></div>
+        <div class="card span-12"><h3>Heatmap áp lực giá T3–T6/2026</h3><p>Dữ liệu chi tiết các cấu phần giá trong báo cáo: giao thông, xăng dầu, nhà ở, điện nước.</p><div id="priceHeatmap" class="chart lg"></div></div>
+      </div>
+    </section>
+
+    <section id="external">
+      <div class="section-head">
+        <div><div class="kicker">External Sector</div><h2>FDI và thương mại đối ngoại</h2></div>
+        <p>FDI tiếp tục là điểm sáng lớn, nhưng cán cân thương mại chuyển sang nhập siêu đáng kể trong nửa đầu năm 2026.</p>
+      </div>
+      <div class="grid">
+        <div class="card span-6"><h3>Xuất nhập khẩu và cán cân thương mại</h3><p>Tháng 6/2026 xuất khẩu đạt 50,79 tỷ USD, nhập khẩu đạt 53,43 tỷ USD, nhập siêu 2,64 tỷ USD.</p><div id="tradeChart" class="chart"></div></div>
+        <div class="card span-6"><h3>FDI 6 tháng đầu năm</h3><p>FDI đăng ký & điều chỉnh đạt 34,65 tỷ USD; FDI thực hiện đạt 13,03 tỷ USD.</p><div id="fdiChart" class="chart"></div></div>
+        <div class="card span-7"><h3>Bubble chart đối tác thương mại</h3><p>So sánh tăng trưởng xuất khẩu và nhập khẩu theo các đối tác thương mại chính.</p><div id="partnerBubble" class="chart"></div></div>
+        <div class="card span-5"><h3>Cơ cấu FDI lũy kế 6 tháng</h3><p>Cơ cấu vốn cấp mới, điều chỉnh và góp vốn/mua cổ phần trong giai đoạn 2022–2026.</p><div id="fdiStructure" class="chart"></div></div>
+      </div>
+    </section>
+
+    <section id="policy">
+      <div class="section-head">
+        <div><div class="kicker">Policy & Domestic Demand</div><h2>Tiền tệ, tín dụng, bán lẻ và đầu tư công</h2></div>
+        <p>Chính sách tiền tệ vẫn thận trọng, lãi suất chưa giảm đáng kể; đầu tư công và tiêu dùng nội địa là các biến số cần theo dõi trong nửa cuối năm.</p>
+      </div>
+      <div class="grid">
+        <div class="card span-6"><h3>Lãi suất huy động bình quân</h3><p>Lãi suất huy động bình quân nhóm ngân hàng trong báo cáo tăng mạnh từ tháng 2 sang tháng 3, sau đó chững lại.</p><div id="depositChart" class="chart"></div></div>
+        <div class="card span-6"><h3>Tín dụng và đầu tư công</h3><p>Tín dụng toàn hệ thống tăng 7,41% YTD; đầu tư công 6 tháng hoàn thành 33,7% kế hoạch năm.</p><div id="creditPublicChart" class="chart"></div></div>
+        <div class="card span-7"><h3>Bán lẻ danh nghĩa và thực</h3><p>Bán lẻ danh nghĩa tăng 14,8% YoY, nhưng tăng trưởng thực chỉ khoảng 7,3%.</p><div id="retailChart" class="chart"></div></div>
+        <div class="card span-5"><h3>Snapshot tỷ giá và DXY</h3><p>Báo cáo ghi nhận DXY ở vùng cao và tỷ giá USD/VND trong nước vẫn được kiểm soát tương đối.</p><div id="fxSnapshot" class="chart"></div></div>
+        <div class="card span-12"><h3>Lãi suất huy động theo ngân hàng</h3><p>So sánh diễn biến lãi suất huy động các ngân hàng trong bảng dữ liệu báo cáo.</p><div id="bankRateChart" class="chart lg"></div></div>
+      </div>
+    </section>
+
+    <section id="cycle">
+      <div class="section-head">
+        <div><div class="kicker">Cycle View</div><h2>Đánh giá chu kỳ kinh tế</h2></div>
+        <p>Kinh tế Việt Nam vẫn trong pha phục hồi/tăng trưởng, nhưng dư địa tăng trưởng có dấu hiệu hẹp dần do rủi ro lạm phát, nhập siêu và chính sách tiền tệ thận trọng.</p>
+      </div>
+      <div class="grid">
+        <div class="card span-7"><h3>Risk matrix vĩ mô</h3><p>Ma trận thể hiện các động lực hỗ trợ và rủi ro cản trở theo hai trục tác động và độ bền vững.</p><div id="riskMatrix" class="chart"></div></div>
+        <div class="card span-5"><h3>Kết luận trạng thái</h3>
+          <div class="insight-list">
+            <div class="insight"><div class="icon">✓</div><div><b>Điểm hỗ trợ</b><span>GDP trên 8%, IIP cao nhất từ 2019, PMI trên 50 và FDI tiếp tục tích cực.</span></div></div>
+            <div class="insight"><div class="icon">≈</div><div><b>Điểm trung tính</b><span>Bán lẻ phục hồi về danh nghĩa nhưng sức mua thực chưa bứt phá; lãi suất huy động chững lại nhưng chưa giảm mạnh.</span></div></div>
+            <div class="insight"><div class="icon">!</div><div><b>Rủi ro</b><span>CPI sát trần kiểm soát, nhập siêu lớn, giải ngân đầu tư công chưa đạt kỳ vọng và áp lực doanh nghiệp nội địa còn hiện hữu.</span></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="scenario" style="margin-top:18px">
+        <div class="box"><h3 class="up">Kịch bản cơ sở</h3><p>Tăng trưởng duy trì tích cực, lạm phát hạ nhiệt nhẹ và đầu tư công cải thiện dần. Trạng thái vĩ mô: neutral-positive.</p><div class="scoreline"><i class="g" style="width:62%"></i><i class="y" style="width:30%"></i><i class="r" style="width:8%"></i></div></div>
+        <div class="box"><h3 class="neutral">Kịch bản tích cực</h3><p>FDI tăng tiếp, sản xuất công nghiệp bứt tốc, giá năng lượng hạ nhiệt thêm và giải ngân đầu tư công tăng rõ.</p><div class="scoreline"><i class="g" style="width:74%"></i><i class="y" style="width:18%"></i><i class="r" style="width:8%"></i></div></div>
+        <div class="box"><h3 class="down">Kịch bản rủi ro</h3><p>Giá điện nước và tỷ giá tạo áp lực, nhập siêu kéo dài, lãi suất cao và đầu tư công không tăng tốc như kỳ vọng.</p><div class="scoreline"><i class="g" style="width:22%"></i><i class="y" style="width:34%"></i><i class="r" style="width:44%"></i></div></div>
+      </div>
+    </section>
+
+    <section id="investment">
+      <div class="section-head">
+        <div><div class="kicker">Investment Implications</div><h2>Hàm ý đầu tư theo báo cáo</h2></div>
+        <p>Phần này là diễn giải từ dữ liệu vĩ mô trong báo cáo, không phải khuyến nghị mua/bán chứng khoán.</p>
+      </div>
+      <div class="two-col">
+        <div class="card"><h3>Nhóm có nền tảng hỗ trợ</h3><div class="insight-list">
+          <div class="insight"><div class="icon">1</div><div><b>Khu công nghiệp</b><span>FDI đăng ký và thực hiện duy trì cao, hỗ trợ nhu cầu đất công nghiệp và hạ tầng sản xuất.</span></div></div>
+          <div class="insight"><div class="icon">2</div><div><b>Vật liệu, xây dựng hạ tầng</b><span>Kỳ vọng đầu tư công tăng tốc trong nửa cuối năm.</span></div></div>
+          <div class="insight"><div class="icon">3</div><div><b>Sản xuất công nghiệp</b><span>Kim loại, hóa chất, cao su - nhựa, đồ uống và dệt là các nhóm IIP tích cực.</span></div></div>
+          <div class="insight"><div class="icon">4</div><div><b>Logistics, cảng biển</b><span>Quy mô xuất nhập khẩu tăng mạnh hỗ trợ nhu cầu vận tải và kho bãi.</span></div></div>
+        </div></div>
+        <div class="card"><h3>Nhóm cần quản trị rủi ro</h3><div class="insight-list">
+          <div class="insight"><div class="icon">!</div><div><b>Bất động sản và ngành vay nợ lớn</b><span>Lãi suất cho vay còn cao và tín dụng bất động sản tiếp tục được kiểm soát.</span></div></div>
+          <div class="insight"><div class="icon">!</div><div><b>Tiêu dùng không thiết yếu</b><span>Bán lẻ danh nghĩa tốt nhưng sức mua thực chưa thật sự bứt phá.</span></div></div>
+          <div class="insight"><div class="icon">!</div><div><b>Doanh nghiệp nhập khẩu phụ thuộc USD</b><span>Nhập siêu và diễn biến DXY có thể làm tăng rủi ro tỷ giá.</span></div></div>
+          <div class="insight"><div class="icon">!</div><div><b>SME nội địa</b><span>Báo cáo lưu ý tăng trưởng chưa lan tỏa đều tới doanh nghiệp vừa và nhỏ.</span></div></div>
+        </div></div>
+      </div>
+      <div class="callout" style="margin-top:18px">
+        <h3>Ghi chú dữ liệu</h3>
+        <p>Báo cáo có dấu hiệu chưa nhất quán ở phần tỷ giá: bảng tổng hợp ghi mức tăng 0,73% YTD, trong khi phần phân tích tỷ giá nêu chốt tháng khoảng 26.463 VND/USD và tăng 1,3% so với đầu năm. Khi dùng cho mô hình đầu tư, nên đối chiếu lại với nguồn dữ liệu gốc.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer wrap">
+    <b>Nguồn dữ liệu:</b>
+    <div style="margin-top:8px">Báo cáo vĩ mô tháng 6/2026 của DSC Research. Các nguồn trong báo cáo gồm Tổng cục Thống kê, FiinPro, S&P Global, Trading Economics và Investing theo ghi chú trong tài liệu gốc.</div>
+    <div class="source" style="margin-top:14px">
+      <span class="pill">Không phải khuyến nghị đầu tư</span>
+      <span class="pill">Chỉ sử dụng dữ liệu từ báo cáo nguồn</span>
+      <span class="pill">ECharts tương tác</span>
+      <span class="pill">Báo cáo vĩ mô Việt Nam T6/2026</span>
+    </div>
+  </footer>
+
+  <script>
+    const DATA = {
+      meta:{
+        eyebrow:'DSC Research · Báo cáo vĩ mô · Tháng 6/2026',
+        titleHighlight:'Việt Nam T6/2026',
+        title:'Tăng trưởng cao, rủi ro vĩ mô còn hiện hữu',
+        lead:'Dashboard này trình bày dữ liệu chính của Báo cáo vĩ mô tháng 6/2026: GDP và sản xuất công nghiệp tích cực, FDI tăng mạnh, trong khi CPI sát trần kiểm soát, nhập siêu lớn và chính sách tiền tệ vẫn thận trọng.',
+        buttons:[{label:'Xem heatmap',href:'#summary',primary:true},{label:'Xem biểu đồ',href:'#growth',primary:false}],
+        tags:['GDP 8,39% YoY','CPI 4,69% YoY','PMI 51,8','Nhập siêu 16,65 tỷ USD'],
+        nav:[['Tổng quan','#overview'],['Heatmap','#summary'],['Tăng trưởng','#growth'],['Lạm phát','#inflation'],['Đối ngoại','#external'],['Chính sách','#policy'],['Chu kỳ','#cycle'],['Hàm ý','#investment']]
+      },
+      kpis:[
+        {label:'GDP Q2/2026', value:'8,39%', note:'Tăng trưởng YoY, chỉ thấp hơn Q4/2025 trong giai đoạn gần đây.', tone:'up'},
+        {label:'CPI T6/2026', value:'4,69%', note:'YoY, sát vùng kiểm soát 4,5–5% của Chính phủ.', tone:'neutral'},
+        {label:'PMI T6/2026', value:'51,8', note:'Trên ngưỡng 50, sản xuất tiếp tục mở rộng.', tone:'cyan'},
+        {label:'Nhập siêu 6T', value:'16,65', note:'Tỷ USD, trái ngược xuất siêu 7,95 tỷ USD cùng kỳ 2025.', tone:'down'}
+      ],
+      visualKpis:[
+        {label:'Động lực chính',value:'Công nghiệp'},
+        {label:'Chính sách',value:'Thận trọng'},
+        {label:'Trạng thái',value:'Neutral+'}
+      ],
+      heatmapRows:[
+        {metric:'GDP',value:'Q2/2026 +8,39% YoY; 6T/2026 +8,18% YoY',status:'positive',interpretation:'Tăng trưởng cao, động lực chính tới từ khu vực công nghiệp – xây dựng.'},
+        {metric:'CPI',value:'+4,69% YoY; -0,39% MoM',status:'neutral',interpretation:'Hạ nhiệt nhờ giá năng lượng nhưng vẫn sát vùng kiểm soát.'},
+        {metric:'IIP / PMI',value:'IIP T6 +12,3% YoY; IIP 6T +10,8%; PMI 51,8',status:'positive',interpretation:'Sản xuất công nghiệp là điểm sáng nổi bật.'},
+        {metric:'FDI',value:'Đăng ký & điều chỉnh 34,65 tỷ USD; thực hiện 13,03 tỷ USD',status:'positive',interpretation:'Việt Nam tiếp tục giữ vai trò điểm đến vốn ngoại.'},
+        {metric:'Thương mại',value:'T6 nhập siêu 2,64 tỷ USD; 6T nhập siêu 16,65 tỷ USD',status:'negative',interpretation:'Nhập siêu lớn gây áp lực tiềm tàng lên cán cân thanh toán và tỷ giá.'},
+        {metric:'Bán lẻ',value:'T6 +14,8% YoY; bán lẻ thực khoảng +7,3%',status:'neutral',interpretation:'Tiêu dùng phục hồi về danh nghĩa, sức mua thực chưa bứt phá.'},
+        {metric:'Đầu tư công',value:'335.004 tỷ đồng; +14,1% YoY; 33,7% kế hoạch năm',status:'negative',interpretation:'Tiến độ cần tăng tốc trong 2H/2026.'},
+        {metric:'Lãi suất - tín dụng',value:'Huy động TB 6,11%; cho vay 8,25%; tín dụng +7,41% YTD',status:'neutral',interpretation:'Chi phí vốn còn cao, chính sách tiền tệ khó nới lỏng mạnh.'}
+      ],
+      stories:[
+        ['Tăng trưởng quay lại đường đua','GDP quý II đạt 8,39% YoY và GDP 6 tháng tăng 8,18% YoY, cho thấy nền kinh tế vẫn giữ đà phục hồi mạnh.'],
+        ['Sản xuất là trụ cột','IIP 6 tháng tăng 10,8%, mức cao nhất từ 2019; PMI đạt 51,8, tiếp tục nằm trên ngưỡng mở rộng.'],
+        ['FDI là điểm sáng','FDI đăng ký cấp mới & điều chỉnh đạt 34,65 tỷ USD, tăng 61% YoY; vốn thực hiện đạt 13,03 tỷ USD.'],
+        ['Rủi ro tích tụ','CPI sát trần kiểm soát, nhập siêu 16,65 tỷ USD và đầu tư công mới hoàn thành 33,7% kế hoạch năm.']
+      ],
+      radar:{labels:['Tăng trưởng','Sản xuất','FDI','Tiêu dùng','Ổn định giá','Cân đối đối ngoại'],values:[84,86,82,66,58,42]}
+    };
+
+    const $ = id => document.getElementById(id);
+    const statusMap = {positive:['pos','Tích cực'], neutral:['neu','Trung lập'], negative:['neg','Tiêu cực']};
+    const toneClass = {up:'up', down:'down', neutral:'neutral', cyan:'cyan'};
+    $('nav').innerHTML = DATA.meta.nav.map(([label,href])=>`<a href="${href}">${label}</a>`).join('');
+    $('heroEyebrow').textContent = DATA.meta.eyebrow;
+    $('heroTitle').innerHTML = `<span class="grad">${DATA.meta.titleHighlight}</span><br/>${DATA.meta.title}`;
+    $('heroLead').textContent = DATA.meta.lead;
+    $('heroActions').innerHTML = DATA.meta.buttons.map(b=>`<a class="btn ${b.primary?'primary':''}" href="${b.href}">${b.label}</a>`).join('');
+    $('heroTags').innerHTML = DATA.meta.tags.map(t=>`<span class="pill">${t}</span>`).join('');
+    $('kpiGrid').innerHTML = DATA.kpis.map(k=>`<div class="stat"><div class="label">${k.label}</div><div class="value ${toneClass[k.tone]||''}">${k.value}</div><div class="note">${k.note}</div></div>`).join('');
+    $('heroVisualText').textContent = 'Bức tranh vĩ mô tháng 6/2026 cho thấy nền kinh tế vẫn trong pha phục hồi/tăng trưởng, nhưng chưa phải trạng thái risk-on toàn diện do lạm phát, nhập siêu và lãi suất còn là các điểm nghẽn.';
+    $('heroVisualKpis').innerHTML = DATA.visualKpis.map(k=>`<div class="visual-kpi"><span>${k.label}</span><b>${k.value}</b></div>`).join('');
+    $('heroVisualSvg').innerHTML = `
+      <svg viewBox="0 0 620 300" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="lineA" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4bd8ff"/><stop offset="100%" stop-color="#9f8cff"/></linearGradient>
+          <linearGradient id="lineB" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f3c766"/><stop offset="100%" stop-color="#4bd8ff"/></linearGradient>
+        </defs>
+        <g opacity="0.24"><path d="M28 244H592" stroke="#9DB0C8"/><path d="M28 192H592" stroke="#9DB0C8"/><path d="M28 140H592" stroke="#9DB0C8"/><path d="M28 88H592" stroke="#9DB0C8"/></g>
+        <g><rect x="68" y="170" width="58" height="74" rx="12" fill="#112643"/><rect x="144" y="138" width="58" height="106" rx="12" fill="#17355A"/><rect x="220" y="120" width="58" height="124" rx="12" fill="#1A426D"/><rect x="296" y="108" width="58" height="136" rx="12" fill="#215887"/><rect x="372" y="92" width="58" height="152" rx="12" fill="#27689D"/><rect x="448" y="70" width="58" height="174" rx="12" fill="url(#lineA)"/></g>
+        <path d="M40 228C84 214 126 206 164 184C204 161 236 162 274 138C315 112 349 114 392 92C436 70 479 64 562 50" stroke="url(#lineB)" stroke-width="8" stroke-linecap="round"/>
+        <path d="M40 238C90 240 128 232 166 222C208 210 244 198 284 194C324 190 360 188 400 175C444 161 493 148 562 128" stroke="#46E0A2" stroke-opacity="0.85" stroke-width="6" stroke-linecap="round"/>
+        <rect x="336" y="22" width="238" height="64" rx="16" fill="#081321" stroke="rgba(255,255,255,.18)"/>
+        <text x="354" y="45" fill="#A6B6CA" font-size="14" font-family="Arial">Macro cycle</text>
+        <text x="354" y="68" fill="#EEF6FF" font-size="19" font-weight="700" font-family="Arial">Recovery · Neutral-positive</text>
+      </svg>`;
+    $('summaryTitle').textContent = 'Bảng điểm vĩ mô tháng 6/2026';
+    $('summaryLead').textContent = 'Tóm tắt các chỉ tiêu chính của báo cáo theo trạng thái tích cực, trung lập và tiêu cực.';
+    $('heatmapCardTitle').textContent = 'Heatmap chỉ tiêu chính';
+    $('heatmapCardLead').textContent = 'Các số liệu trong bảng được lấy từ báo cáo nguồn và dùng để định vị trạng thái vĩ mô.';
+    $('radarTitle').textContent = 'Radar tổng hợp vĩ mô';
+    $('radarLead').textContent = 'Điểm số tương đối hóa để trực quan hóa chất lượng nền vĩ mô theo các trục chính.';
+    $('heatmapBody').innerHTML = DATA.heatmapRows.map(r=>{const s=statusMap[r.status];return `<tr><td>${r.metric}</td><td>${r.value}</td><td><span class="badge ${s[0]}">${s[1]}</span></td><td>${r.interpretation}</td></tr>`}).join('');
+    $('storyGrid').innerHTML = DATA.stories.map(([title,text])=>`<div class="story-card"><b>${title}</b><p>${text}</p></div>`).join('');
+
+    const baseTooltip = {backgroundColor:'rgba(7,17,31,.96)',borderColor:'rgba(255,255,255,.14)',textStyle:{color:'#eef6ff'},extraCssText:'box-shadow:0 14px 36px rgba(0,0,0,.24);'};
+    const axisStyle = {axisLabel:{color:'#9fb0c4'},axisLine:{lineStyle:{color:'rgba(255,255,255,.14)'}},splitLine:{lineStyle:{color:'rgba(255,255,255,.08)'}}};
+    const theme = {color:['#f3c766','#4bd8ff','#9f8cff','#2fd27d','#ff6678','#ff9f43','#6aa2ff','#5ce1c2'],textStyle:{fontFamily:'Arial, Helvetica, sans-serif',color:'#dbe8f8'},tooltip:baseTooltip,legend:{textStyle:{color:'#a8b7ca'},top:4},grid:{left:52,right:24,top:58,bottom:50},toolbox:{feature:{saveAsImage:{title:'Lưu ảnh'},restore:{title:'Khôi phục'},dataView:{title:'Dữ liệu',readOnly:true,lang:['Dữ liệu','Đóng','Làm mới']}},iconStyle:{borderColor:'#a8b7ca'}}};
+    const make=(id,opt)=>{const el=$(id);if(!el||!window.echarts)return;const c=echarts.init(el);c.setOption(opt);window.addEventListener('resize',()=>c.resize());return c;};
+
+    make('radarChart',{...theme,radar:{indicator:DATA.radar.labels.map(name=>({name,max:100})),axisName:{color:'#dbe8f8'},splitArea:{areaStyle:{color:['rgba(255,255,255,.02)','rgba(255,255,255,.04)']}},axisLine:{lineStyle:{color:'rgba(255,255,255,.10)'}},splitLine:{lineStyle:{color:'rgba(255,255,255,.12)'}}},series:[{type:'radar',data:[{value:DATA.radar.values,name:'Macro profile',areaStyle:{color:'rgba(75,216,255,.22)'},lineStyle:{width:3}}]}]});
+    make('gdpChart',{...theme,xAxis:{...axisStyle,type:'category',data:['GDP Q2','GDP 6T','Mục tiêu 2026']},yAxis:{...axisStyle,type:'value',axisLabel:{color:'#9fb0c4',formatter:'{value}%'}},series:[{name:'Tăng trưởng',type:'bar',barWidth:'46%',data:[8.39,8.18,10],label:{show:true,position:'top',formatter:'{c}%',color:'#eef6ff'},itemStyle:{borderRadius:[12,12,0,0]}}]});
+    make('prodChart',{...theme,legend:{...theme.legend,data:['IIP YoY','IIP MoM','PMI']},xAxis:{...axisStyle,type:'category',data:['T6/2026','6T/2026']},yAxis:[{...axisStyle,type:'value',name:'%',axisLabel:{color:'#9fb0c4',formatter:'{value}%'}},{...axisStyle,type:'value',name:'PMI',min:40,max:60,axisLabel:{color:'#9fb0c4'}}],series:[{name:'IIP YoY',type:'bar',data:[12.3,10.8],label:{show:true,position:'top',formatter:'{c}%',color:'#eef6ff'},itemStyle:{borderRadius:[10,10,0,0]}},{name:'IIP MoM',type:'bar',data:[3.5,null],label:{show:true,position:'top',formatter:'{c}%',color:'#eef6ff'},itemStyle:{borderRadius:[10,10,0,0]}},{name:'PMI',type:'line',smooth:true,yAxisIndex:1,data:[51.8,51.8],symbolSize:10,lineStyle:{width:4},markLine:{symbol:'none',data:[{yAxis:50,name:'PMI 50'}],lineStyle:{type:'dashed',color:'#f3c766'}}}]});
+    make('iipHeatmap',{...theme,tooltip:{...baseTooltip,position:'top'},grid:{left:160,right:24,top:56,bottom:52},xAxis:{type:'category',data:['T2','T3','T4','T5','T6','6T/2026'],splitArea:{show:true},axisLabel:{color:'#9fb0c4'}},yAxis:{type:'category',data:['Toàn ngành CN','Khai khoáng','Chế biến chế tạo','Thực phẩm','Đồ uống','Dệt','Gỗ','Giấy','Hóa chất','Cao su & nhựa','Kim loại','Điện tử','Thiết bị điện','Điện','Nước'],splitArea:{show:true},axisLabel:{color:'#9fb0c4'}},visualMap:{min:-10,max:30,calculable:true,orient:'horizontal',left:'center',bottom:6,textStyle:{color:'#a8b7ca'},inRange:{color:['#1f3b73','#2858a1','#2b7bc8','#4bd8ff','#5ce1c2','#f3c766','#ff9f43','#ff6678']}},series:[{type:'heatmap',label:{show:true,formatter:p=>`${p.value[2]}%`,color:'#eef6ff',fontSize:11},data:[[0,0,0.6],[1,0,7.2],[2,0,9.3],[3,0,10.1],[4,0,12.7],[5,0,10.8],[0,1,-4.0],[1,1,2.1],[2,1,8.4],[3,1,4.0],[4,1,8.8],[5,1,5.8],[0,2,1.2],[1,2,7.9],[2,2,9.1],[3,2,10.7],[4,2,12.6],[5,2,11.4],[0,3,4.6],[1,3,12.5],[2,3,9.7],[3,3,8.4],[4,3,11.9],[5,3,11.1],[0,4,8.2],[1,4,12.6],[2,4,14.8],[3,4,12.8],[4,4,16.6],[5,4,15.4],[0,5,1.9],[1,5,6.4],[2,5,11.2],[3,5,9.5],[4,5,11.2],[5,5,15.4],[0,6,1.3],[1,6,-1.6],[2,6,6.7],[3,6,22.9],[4,6,18.7],[5,6,11.5],[0,7,-4.0],[1,7,1.9],[2,7,13.6],[3,7,8.8],[4,7,12.5],[5,7,10.6],[0,8,3.3],[1,8,21.8],[2,8,19.3],[3,8,9.3],[4,8,4.0],[5,8,14.8],[0,9,-3.9],[1,9,5.6],[2,9,14.6],[3,9,15.6],[4,9,15.3],[5,9,11.8],[0,10,30.3],[1,10,8.7],[2,10,19.2],[3,10,21.8],[4,10,27.3],[5,10,21.5],[0,11,0.3],[1,11,6.5],[2,11,6.2],[3,11,11.4],[4,11,12.1],[5,11,10.9],[0,12,-9.3],[1,12,6.1],[2,12,4.2],[3,12,8.9],[4,12,5.9],[5,12,6.0],[0,13,-1.3],[1,13,4.6],[2,13,10.3],[3,13,10.3],[4,13,16.6],[5,13,9.6],[0,14,1.0],[1,14,11.2],[2,14,16.5],[3,14,6.2],[4,14,8.7],[5,14,8.9]]}]});
+    make('cpiChart',{...theme,xAxis:{...axisStyle,type:'category',data:['CPI','VH-GT','Nhà ở','Đồ dùng GĐ','Đồ uống','Thông tin','Y tế','Giáo dục','Khác','DV ăn uống','May mặc','Giao thông']},yAxis:{...axisStyle,type:'value',axisLabel:{color:'#9fb0c4',formatter:'{value}%'}},dataZoom:[{type:'inside'},{type:'slider',height:18,bottom:6,textStyle:{color:'#a8b7ca'}}],series:[{name:'MoM',type:'bar',data:[-0.39,0.66,0.46,0.17,0.13,0.04,0.03,0.01,-0.06,-0.07,-0.09,-4.85],label:{show:true,position:'top',formatter:'{c}%',color:'#eef6ff'},itemStyle:{borderRadius:[9,9,0,0]}}]});
+    const wfData=[-0.32,-0.06,-0.02,0.10,0.08,0.02]; const wfCum=[]; let ss=0; wfData.forEach(v=>{wfCum.push(ss); ss+=v;});
+    make('energyWaterfall',{...theme,tooltip:{...baseTooltip,trigger:'axis',axisPointer:{type:'shadow'}},xAxis:{...axisStyle,type:'category',data:['Giá xăng','Giá dầu','DV GT công cộng','Điện sinh hoạt','Nước sinh hoạt','Khác']},yAxis:{...axisStyle,type:'value',name:'Điểm % CPI'},series:[{type:'bar',stack:'all',itemStyle:{color:'transparent'},emphasis:{itemStyle:{color:'transparent'}},data:wfCum},{name:'Đóng góp',type:'bar',stack:'all',data:wfData,label:{show:true,position:'top',formatter:p=>p.value>0?`+${p.value}`:`${p.value}`,color:'#eef6ff'},itemStyle:{color:p=>p.value>=0?'#2fd27d':'#ff6678',borderRadius:[8,8,8,8]}}]});
+    make('priceHeatmap',{...theme,tooltip:{...baseTooltip,position:'top'},grid:{left:170,right:24,top:54,bottom:52},xAxis:{type:'category',data:['T3/2026','T4/2026','T5/2026','T6/2026'],splitArea:{show:true},axisLabel:{color:'#9fb0c4'}},yAxis:{type:'category',data:['CPI','Giao thông','Giá xăng','Giá dầu','DV GT công cộng','Nhà ở, điện nước','Ga','Dầu hỏa','Điện sinh hoạt','Nước sinh hoạt'],splitArea:{show:true},axisLabel:{color:'#9fb0c4'}},visualMap:{min:-18,max:62,calculable:true,orient:'horizontal',left:'center',bottom:6,textStyle:{color:'#a8b7ca'},inRange:{color:['#1f3b73','#2858a1','#2b7bc8','#4bd8ff','#5ce1c2','#f3c766','#ff9f43','#ff6678']}},series:[{type:'heatmap',label:{show:true,formatter:p=>`${p.value[2]}%`,color:'#eef6ff',fontSize:11},data:[[0,0,1.23],[1,0,0.84],[2,0,0.29],[3,0,-0.39],[0,1,12.85],[1,1,-0.81],[2,1,0.83],[3,1,-4.85],[0,2,29.72],[1,2,-3.19],[2,2,2.21],[3,2,-10.05],[0,3,57.03],[1,3,18.55],[2,3,-16.42],[3,3,-10.63],[0,4,6.53],[1,4,12.43],[2,4,-1.47],[3,4,-8.70],[0,5,0.77],[1,5,2.59],[2,5,0.96],[3,5,0.46],[0,6,5.56],[1,6,35.30],[2,6,-1.50],[3,6,-2.40],[0,7,62.35],[1,7,26.95],[2,7,-8.90],[3,7,-17.72],[0,8,-0.39],[1,8,1.06],[2,8,1.89],[3,8,2.00],[0,9,-0.15],[1,9,-1.11],[2,9,1.41],[3,9,0.56]]}]});
+    make('tradeChart',{...theme,legend:{...theme.legend,data:['Xuất khẩu','Nhập khẩu','Cán cân']},xAxis:{...axisStyle,type:'category',data:['T6/2026','6T/2026']},yAxis:{...axisStyle,type:'value',name:'Tỷ USD'},series:[{name:'Xuất khẩu',type:'bar',data:[50.79,null],label:{show:true,position:'top',color:'#eef6ff'},itemStyle:{borderRadius:[10,10,0,0]}},{name:'Nhập khẩu',type:'bar',data:[53.43,null],label:{show:true,position:'top',color:'#eef6ff'},itemStyle:{borderRadius:[10,10,0,0]}},{name:'Cán cân',type:'bar',data:[-2.64,-16.65],label:{show:true,position:'bottom',color:'#eef6ff'},itemStyle:{borderRadius:[0,0,10,10]}}]});
+    make('fdiChart',{...theme,xAxis:{...axisStyle,type:'category',data:['FDI đăng ký & điều chỉnh','FDI thực hiện','Singapore','Hàn Quốc']},yAxis:{...axisStyle,type:'value',name:'Tỷ USD'},series:[{type:'bar',data:[34.65,13.03,7.31,5.45],label:{show:true,position:'top',color:'#eef6ff'},itemStyle:{borderRadius:[10,10,0,0],color:p=>theme.color[p.dataIndex%theme.color.length]}}]});
+    make('partnerBubble',{...theme,grid:{left:78,right:42,top:62,bottom:74,containLabel:true},tooltip:{...baseTooltip,formatter:p=>`${p.data[3]}<br/>Xuất khẩu: ${p.data[0]}%<br/>Nhập khẩu: ${p.data[1]}%`},xAxis:{...axisStyle,type:'value',name:'Tăng trưởng XK (%)',nameLocation:'middle',nameGap:42,min:12,max:33.5},yAxis:{...axisStyle,type:'value',name:'Tăng trưởng NK (%)',nameLocation:'middle',nameGap:56,min:15,max:52},series:[{type:'scatter',symbolSize:d=>Math.max(d[2]*0.78,18),data:[[30.2,36.0,42,'Trung Quốc'],[22.0,26.7,34,'Hoa Kỳ'],[15.0,49.0,38,'Hàn Quốc'],[18.8,23.7,30,'ASEAN'],[16.3,18.7,28,'EU'],[15.4,17.5,26,'Nhật Bản']],label:{show:true,formatter:p=>p.data[3],position:'top',distance:8,fontSize:11,color:'#eef6ff'},itemStyle:{opacity:.86}}]});
+    make('fdiStructure',{...theme,legend:{...theme.legend,data:['Góp vốn/M&A','Điều chỉnh','Cấp mới']},xAxis:{...axisStyle,type:'category',data:['2022','2023','2024','2025','2026']},yAxis:{...axisStyle,type:'value',name:'Tỷ USD'},series:[{name:'Góp vốn/M&A',type:'bar',stack:'fdi',data:[4.94,6.49,10.28,9.29,17.39]},{name:'Điều chỉnh',type:'bar',stack:'fdi',data:[6.82,2.93,4.06,8.95,11.04]},{name:'Cấp mới',type:'bar',stack:'fdi',data:[2.77,4.01,1.89,3.28,6.22]}]});
+    make('depositChart',{...theme,xAxis:{...axisStyle,type:'category',data:['T2/26','T3/26','T4/26','T5/26','T6/26']},yAxis:{...axisStyle,type:'value',min:5,max:6.8,axisLabel:{color:'#9fb0c4',formatter:'{value}%'}},series:[{name:'Lãi suất huy động TB',type:'line',smooth:true,symbolSize:10,lineStyle:{width:4},areaStyle:{opacity:.18},data:[5.48,6.24,6.13,6.13,6.11],label:{show:true,formatter:'{c}%',color:'#eef6ff'}}]});
+    make('creditPublicChart',{...theme,tooltip:{...baseTooltip,trigger:'axis',axisPointer:{type:'shadow'}},xAxis:{...axisStyle,type:'category',data:['Tín dụng YTD','Đầu tư công hoàn thành','Kế hoạch còn lại']},yAxis:{...axisStyle,type:'value',axisLabel:{color:'#9fb0c4',formatter:'{value}%'}},series:[{type:'bar',data:[7.41,33.7,66.3],label:{show:true,position:'top',formatter:'{c}%',color:'#eef6ff'},itemStyle:{borderRadius:[10,10,0,0],color:p=>theme.color[p.dataIndex%theme.color.length]}}]});
+    make('retailChart',{...theme,xAxis:{...axisStyle,type:'category',data:['Bán lẻ danh nghĩa','Bán lẻ thực','CPI YoY']},yAxis:{...axisStyle,type:'value',axisLabel:{color:'#9fb0c4',formatter:'{value}%'}},series:[{type:'bar',data:[14.8,7.3,4.69],label:{show:true,position:'top',formatter:'{c}%',color:'#eef6ff'},itemStyle:{borderRadius:[10,10,0,0],color:p=>theme.color[p.dataIndex%theme.color.length]}}]});
+    make('fxSnapshot',{...theme,legend:{...theme.legend,data:['Tỷ giá (VND/USD)','Chỉ số DXY']},xAxis:{...axisStyle,type:'category',data:['Tỷ giá trung tâm','VCB bán','Tự do','DXY']},yAxis:[{...axisStyle,type:'value',name:'VND/USD',min:24000,max:28000},{...axisStyle,type:'value',name:'DXY',min:90,max:105}],series:[{name:'Tỷ giá (VND/USD)',type:'bar',data:[25203,26463,26650,null],label:{show:true,position:'top',color:'#eef6ff',formatter:p=>p.value?Number(p.value).toLocaleString('vi-VN'):''},itemStyle:{borderRadius:[10,10,0,0]}},{name:'Chỉ số DXY',type:'line',yAxisIndex:1,data:[null,null,null,101.61],symbolSize:12,lineStyle:{width:4},label:{show:true,position:'top',color:'#eef6ff',formatter:p=>p.value||''}}]});
+    make('bankRateChart',{...theme,legend:{...theme.legend,type:'scroll'},xAxis:{...axisStyle,type:'category',data:['T2/26','T3/26','T4/26','T5/26','T6/26']},yAxis:{...axisStyle,type:'value',min:5,max:7,axisLabel:{color:'#9fb0c4',formatter:'{value}%'}},series:[{name:'Vietcombank',type:'line',data:[5.20,5.90,5.90,5.90,5.90]},{name:'Techcombank',type:'line',data:[5.40,6.75,6.75,6.75,6.75]},{name:'MBBank',type:'line',data:[6.10,6.50,6.30,6.30,6.20]},{name:'BIDV',type:'line',data:[5.20,5.90,5.90,5.90,5.90]},{name:'ACB',type:'line',data:[5.20,5.80,5.80,5.80,5.80]},{name:'Sacombank',type:'line',data:[5.80,6.60,6.10,6.10,6.10]},{name:'Trung bình',type:'line',data:[5.48,6.24,6.13,6.13,6.11],lineStyle:{width:5},symbolSize:10}]});
+    make('riskMatrix',{...theme,grid:{left:88,right:64,top:62,bottom:74,containLabel:true},tooltip:{...baseTooltip,formatter:p=>`${p.data[2]}<br/>Tác động: ${p.data[0]}/10<br/>Bền vững: ${p.data[1]}/10`},xAxis:{...axisStyle,type:'value',name:'Mức tác động',nameLocation:'middle',nameGap:44,min:5.0,max:9.8},yAxis:{...axisStyle,type:'value',name:'Độ bền vững',nameLocation:'middle',nameGap:62,min:2.0,max:9.5},series:[{type:'scatter',symbolSize:d=>d[3],data:[[8.9,8.2,'Công nghiệp chế biến',40],[8.2,7.9,'FDI',38],[6.8,6.2,'Tiêu dùng',30],[7.5,3.6,'Lạm phát',42],[7.8,3.0,'Nhập siêu',40],[6.9,4.0,'Lãi suất cao',36],[6.3,5.1,'Đầu tư công',34],[5.8,4.2,'SME nội địa',28]],label:{show:true,formatter:p=>p.data[2],position:'top',distance:8,fontSize:11,color:'#eef6ff'},itemStyle:{opacity:.86}}]});
+
+    const progress=$('progress');
+    const navLinks=[...document.querySelectorAll('.nav a')];
+    const sections=navLinks.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+    window.addEventListener('scroll',()=>{const h=document.documentElement;progress.style.width=((h.scrollTop)/(h.scrollHeight-h.clientHeight)*100)+'%';let current='';sections.forEach(sec=>{if(window.scrollY>=sec.offsetTop-140) current='#'+sec.id});navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')===current));});
+  </script>
+</body>
+</html>
